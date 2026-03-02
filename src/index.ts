@@ -18,7 +18,7 @@ import dotenv from 'dotenv';
 import express, { NextFunction, Request, Response } from 'express';
 import { randomUUID } from 'node:crypto';
 import { parseArgs } from 'node:util';
-import { initActualApi, shutdownActualApi } from './actual-api.js';
+import { initActualApi, resetActualApiState, shutdownActualApi } from './actual-api.js';
 import { fetchAllAccounts } from './core/data/fetch-accounts.js';
 import { setupPrompts } from './prompts.js';
 import { setupResources } from './resources.js';
@@ -67,6 +67,10 @@ const {
 });
 
 const resolvedPort = port ? parseInt(port, 10) : 3000;
+
+if (enableWrite) {
+  console.error('Flag --enable-write is deprecated: write operations are always available.');
+}
 
 // Bearer authentication middleware
 const bearerAuth = (req: Request, res: Response, next: NextFunction): void => {
@@ -126,6 +130,21 @@ const safeStringify = (value: unknown): string => {
 const toErrorMessage = (value: unknown): string =>
   value instanceof Error ? `${value.name}: ${value.message}` : safeStringify(value);
 
+const handleRuntimeFailure = async (
+  kind: 'unhandledRejection' | 'uncaughtException',
+  error: unknown
+): Promise<void> => {
+  const message = toErrorMessage(error);
+  console.error(`[runtime] ${kind}: ${message}`);
+
+  try {
+    await resetActualApiState();
+    console.error('[runtime] reset Actual API state after runtime failure');
+  } catch (resetError) {
+    console.error(`[runtime] failed to reset Actual API state: ${toErrorMessage(resetError)}`);
+  }
+};
+
 // ----------------------------
 // SERVER STARTUP
 // ----------------------------
@@ -167,8 +186,8 @@ async function main(): Promise<void> {
   }
 
   // Validate environment variables
-  if (!process.env.ACTUAL_DATA_DIR && !process.env.ACTUAL_SERVER_URL) {
-    console.error('Warning: Neither ACTUAL_DATA_DIR nor ACTUAL_SERVER_URL is set.');
+  if (!process.env.ACTUAL_SERVER_URL) {
+    throw new Error('ACTUAL_SERVER_URL is required. Local-only mode is disabled for this deployment.');
   }
 
   if (process.env.ACTUAL_SERVER_URL && !process.env.ACTUAL_PASSWORD) {
@@ -337,7 +356,7 @@ async function main(): Promise<void> {
 }
 
 setupResources(server);
-setupTools(server, enableWrite);
+setupTools(server);
 setupPrompts(server);
 
 server.setRequestHandler(SetLevelRequestSchema, (request) => {
@@ -349,6 +368,14 @@ process.on('SIGINT', () => {
   console.error('SIGINT received, shutting down server');
   server.close();
   process.exit(0);
+});
+
+process.on('unhandledRejection', (reason) => {
+  void handleRuntimeFailure('unhandledRejection', reason);
+});
+
+process.on('uncaughtException', (error) => {
+  void handleRuntimeFailure('uncaughtException', error);
 });
 
 main()

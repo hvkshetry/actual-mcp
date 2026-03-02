@@ -53,11 +53,11 @@ const financialInsightsPrompt = (args: FinancialInsightsArgs): GetPromptResult =
 IMPORTANT: Any transactions in the "Investment & Savings" category group should be treated as POSITIVE savings, not as spending. These represent money I'm putting aside for the future, so they should be counted as savings achievements rather than expenses.
 
 You can use these tools to gather the data you need:
-1. Use the spending-by-category tool to analyze my spending breakdown
-2. Use the monthly-summary tool to get my income, expenses, and savings rate
-3. Use the get-transactions tool to examine specific transactions if needed
+1. Use the analytics(operation="spending_by_category") tool to analyze my spending breakdown
+2. Use the analytics(operation="monthly_summary") tool to get my income, expenses, and savings rate
+3. Use the transaction(operation="list") tool to examine specific transactions if needed
 
-When you examine the spending-by-category results:
+When you examine the analytics(operation="spending_by_category") results:
 - Look for any category group called "Investment & Savings" or similar
 - Consider these amounts as positive financial actions (saving/investing), not spending
 - Include these amounts when calculating my total savings rate
@@ -91,9 +91,9 @@ const budgetReviewPrompt = (args: BudgetReviewArgs): GetPromptResult => {
 IMPORTANT: Any transactions in the "Investment & Savings" category group should be treated as POSITIVE savings, not as spending. These represent money I'm putting aside for the future, so they should be counted as savings achievements rather than expenses.
 
 To gather this data:
-1. Use the spending-by-category tool to see my spending breakdown
-2. Use the monthly-summary tool to get my overall income and expenses
-3. Use the get-transactions tool if you need to look at specific transactions
+1. Use the analytics(operation="spending_by_category") tool to see my spending breakdown
+2. Use the analytics(operation="monthly_summary") tool to get my overall income and expenses
+3. Use the transaction(operation="list") tool if you need to look at specific transactions
 
 When analyzing the data:
 - Categories in the "Investment & Savings" group are positive financial actions, not expenses
@@ -138,11 +138,11 @@ const actualCleanupPrompt = (): GetPromptResult => {
 4. **Optional - Accounts**: Suggest closing or archiving any inactive or zero-balance accounts that haven't been used recently.
 
 You can use these tools to gather the necessary data:
-- \`get-payees\`
-- \`get-rules\`
-- \`get-grouped-categories\`
-- \`get-transactions\` (for checking recent activity)
-- \`get-accounts\` (optional, for inactive accounts)
+- \`payee(operation="list")\`
+- \`rule(operation="list")\`
+- \`category(operation="groups_list")\`
+- \`transaction(operation="list")\` (for checking recent activity)
+- \`account(operation="list")\` (optional, for inactive accounts)
 
 Please provide:
 1. A list of cleanup suggestions with a short explanation for each

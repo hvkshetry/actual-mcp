@@ -9,6 +9,8 @@ export type ToolInput = z.infer<typeof _ToolInputSchema>;
 export interface BudgetFile {
   id?: string;
   cloudFileId?: string;
+  groupId?: string;
+  state?: string;
   name: string;
 }
 

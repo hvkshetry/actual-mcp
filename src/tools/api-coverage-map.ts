@@ -1,0 +1,61 @@
+import { ToolName } from './types.js';
+
+export interface MethodCoverageTarget {
+  tool: ToolName;
+  operation: string;
+}
+
+export const EXCLUDED_PUBLIC_METHODS = ['runQuery', 'aqlQuery'] as const;
+
+export const ACTUAL_API_METHOD_COVERAGE: Record<string, MethodCoverageTarget> = {
+  runImport: { tool: 'system', operation: 'run_import' },
+  loadBudget: { tool: 'system', operation: 'load_budget' },
+  downloadBudget: { tool: 'system', operation: 'download_budget' },
+  getBudgets: { tool: 'system', operation: 'list_budgets' },
+  sync: { tool: 'system', operation: 'sync' },
+  runBankSync: { tool: 'system', operation: 'run_bank_sync' },
+  batchBudgetUpdates: { tool: 'system', operation: 'batch_budget_updates' },
+  getBudgetMonths: { tool: 'budget', operation: 'months' },
+  getBudgetMonth: { tool: 'budget', operation: 'month' },
+  setBudgetAmount: { tool: 'budget', operation: 'set_amount' },
+  setBudgetCarryover: { tool: 'budget', operation: 'set_carryover' },
+  addTransactions: { tool: 'transaction', operation: 'add' },
+  importTransactions: { tool: 'transaction', operation: 'import' },
+  getTransactions: { tool: 'transaction', operation: 'list' },
+  updateTransaction: { tool: 'transaction', operation: 'update' },
+  deleteTransaction: { tool: 'transaction', operation: 'delete' },
+  getAccounts: { tool: 'account', operation: 'list' },
+  createAccount: { tool: 'account', operation: 'create' },
+  updateAccount: { tool: 'account', operation: 'update' },
+  closeAccount: { tool: 'account', operation: 'close' },
+  reopenAccount: { tool: 'account', operation: 'reopen' },
+  deleteAccount: { tool: 'account', operation: 'delete' },
+  getAccountBalance: { tool: 'account', operation: 'balance' },
+  getCategoryGroups: { tool: 'category', operation: 'groups_list' },
+  createCategoryGroup: { tool: 'category', operation: 'group_create' },
+  updateCategoryGroup: { tool: 'category', operation: 'group_update' },
+  deleteCategoryGroup: { tool: 'category', operation: 'group_delete' },
+  getCategories: { tool: 'category', operation: 'list' },
+  createCategory: { tool: 'category', operation: 'create' },
+  updateCategory: { tool: 'category', operation: 'update' },
+  deleteCategory: { tool: 'category', operation: 'delete' },
+  getCommonPayees: { tool: 'payee', operation: 'common_list' },
+  getPayees: { tool: 'payee', operation: 'list' },
+  createPayee: { tool: 'payee', operation: 'create' },
+  updatePayee: { tool: 'payee', operation: 'update' },
+  deletePayee: { tool: 'payee', operation: 'delete' },
+  mergePayees: { tool: 'payee', operation: 'merge' },
+  getRules: { tool: 'rule', operation: 'list' },
+  getPayeeRules: { tool: 'rule', operation: 'by_payee' },
+  createRule: { tool: 'rule', operation: 'create' },
+  updateRule: { tool: 'rule', operation: 'update' },
+  deleteRule: { tool: 'rule', operation: 'delete' },
+  holdBudgetForNextMonth: { tool: 'budget', operation: 'hold_for_next_month' },
+  resetBudgetHold: { tool: 'budget', operation: 'reset_hold' },
+  createSchedule: { tool: 'schedule', operation: 'create' },
+  updateSchedule: { tool: 'schedule', operation: 'update' },
+  deleteSchedule: { tool: 'schedule', operation: 'delete' },
+  getSchedules: { tool: 'schedule', operation: 'list' },
+  getIDByName: { tool: 'system', operation: 'resolve_id' },
+  getServerVersion: { tool: 'system', operation: 'server_version' },
+};

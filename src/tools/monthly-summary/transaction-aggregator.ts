@@ -1,5 +1,16 @@
 import { Transaction, MonthData } from '../../types.js';
 
+function extractYearMonth(dateValue: string): { year: number; month: number } {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateValue.trim());
+  if (m) {
+    return { year: Number(m[1]), month: Number(m[2]) };
+  }
+
+  // Fallback for non-standard date strings.
+  const date = new Date(dateValue);
+  return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1 };
+}
+
 export class MonthlySummaryTransactionAggregator {
   aggregate(
     transactions: Transaction[],
@@ -15,13 +26,13 @@ export class MonthlySummaryTransactionAggregator {
         return;
       }
 
-      const date = new Date(transaction.date);
-      const yearMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      const { year, month } = extractYearMonth(transaction.date);
+      const yearMonth = `${year}-${String(month).padStart(2, '0')}`;
 
       if (!monthlyData[yearMonth]) {
         monthlyData[yearMonth] = {
-          year: date.getFullYear(),
-          month: date.getMonth() + 1,
+          year,
+          month,
           income: 0,
           expenses: 0,
           investments: 0,

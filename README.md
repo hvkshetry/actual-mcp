@@ -16,42 +16,17 @@ The Actual Budget MCP Server allows you to interact with your personal financial
 
 ### Tools
 
-#### Transaction & Account Management
+The server exposes a consolidated, operation-based tool surface:
 
-- **`get-transactions`** - Retrieve and filter transactions by account, date, amount, category, or payee
-- **`create-transaction`** - Create a new transaction in an account with optional category, payee, and notes
-- **`update-transaction`** - Update an existing transaction with new category, payee, notes, or amount
-- **`get-accounts`** - Retrieve a list of all accounts with their current balance and ID
-- **`balance-history`** - View account balance changes over time
-
-#### Reporting & Analytics
-
-- **`spending-by-category`** - Generate spending breakdowns categorized by type
-- **`monthly-summary`** - Get monthly income, expenses, and savings metrics
-
-#### Categories
-
-- **`get-grouped-categories`** - Retrieve a list of all category groups with their categories
-- **`create-category`** - Create a new category within a category group
-- **`update-category`** - Update an existing category's name or group
-- **`delete-category`** - Delete a category
-- **`create-category-group`** - Create a new category group
-- **`update-category-group`** - Update a category group's name
-- **`delete-category-group`** - Delete a category group
-
-#### Payees
-
-- **`get-payees`** - Retrieve a list of all payees with their details
-- **`create-payee`** - Create a new payee
-- **`update-payee`** - Update an existing payee's details
-- **`delete-payee`** - Delete a payee
-
-#### Rules
-
-- **`get-rules`** - Retrieve a list of all transaction rules
-- **`create-rule`** - Create a new transaction rule with conditions and actions
-- **`update-rule`** - Update an existing transaction rule
-- **`delete-rule`** - Delete a transaction rule
+- **`system`** - Budget file lifecycle, sync, ID resolution, import and batch update workflows
+- **`account`** - Account list/balance/create/update/close/reopen/delete
+- **`transaction`** - Transaction list/add/import/update/delete
+- **`budget`** - Budget months, budget month details, amount/carryover/hold controls
+- **`category`** - Category and category-group CRUD
+- **`payee`** - Payee list/common/create/update/delete/merge
+- **`rule`** - Rule list/by_payee/create/update/delete
+- **`schedule`** - Scheduled transaction list/create/update/delete
+- **`analytics`** - Derived reports: `monthly_summary`, `spending_by_category`, `balance_history`
 
 ### Prompts
 
@@ -108,11 +83,11 @@ docker build -t <local-image-name> .
 # Path to your Actual Budget data directory (default: ~/.actual)
 export ACTUAL_DATA_DIR="/path/to/your/actual/data"
 
-# If using a remote Actual server
+# Remote Actual server (required)
 export ACTUAL_SERVER_URL="https://your-actual-server.com"
 export ACTUAL_PASSWORD="your-password"
 
-# Specific budget to use (optional)
+# Specific budget to use (required when ACTUAL_SERVER_URL is set)
 export ACTUAL_BUDGET_SYNC_ID="your-budget-id"
 ```
 
@@ -150,7 +125,7 @@ Add the following to your configuration...
   "mcpServers": {
     "actualBudget": {
       "command": "npx",
-      "args": ["-y", "actual-mcp", "--enable-write"],
+      "args": ["-y", "actual-mcp"],
       "env": {
         "ACTUAL_DATA_DIR": "path/to/your/data",
         "ACTUAL_PASSWORD": "your-password",
@@ -161,14 +136,14 @@ Add the following to your configuration...
   }
 }
 
-### a. Using Node.js (local only):
+### a. Using Node.js (local binary execution):
 
 ```json
 {
   "mcpServers": {
     "actualBudget": {
       "command": "node",
-      "args": ["/path/to/your/clone/build/index.js", "--enable-write"],
+      "args": ["/path/to/your/clone/build/index.js"],
       "env": {
         "ACTUAL_DATA_DIR": "path/to/your/data",
         "ACTUAL_PASSWORD": "your-password",
@@ -199,8 +174,7 @@ Add the following to your configuration...
         "ACTUAL_SERVER_URL=https://your-actual-server.com",
         "-e",
         "ACTUAL_BUDGET_SYNC_ID=your-budget-id",
-        "sstefanov/actual-mcp:latest",
-        "--enable-write"
+        "sstefanov/actual-mcp:latest"
       ]
     }
   }
@@ -209,9 +183,9 @@ Add the following to your configuration...
 
 After saving the configuration, restart Claude Desktop.
 
-> 💡 `ACTUAL_DATA_DIR` is optional if you're using `ACTUAL_SERVER_URL`.
+> 💡 `ACTUAL_SERVER_URL` and `ACTUAL_BUDGET_SYNC_ID` are required. The server intentionally refuses local-only mode.
 
-> 💡 Use `--enable-write` to enable write-access tools.
+> 💡 Write-capable operations are exposed by default in the consolidated surface.
 
 ## Running an SSE Server
 
@@ -226,7 +200,7 @@ docker run -i --rm \
   -e ACTUAL_BUDGET_SYNC_ID="your-budget-id" \
   -e BEARER_TOKEN="your-bearer-token" \
   sstefanov/actual-mcp:latest \
-  --sse --enable-write --enable-bearer
+  --sse --enable-bearer
 ```
 
 > ⚠️ Important: When using --enable-bearer, the BEARER_TOKEN environment variable must be set.  
